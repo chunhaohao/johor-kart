@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Johor Kart · 新山街赛</title>
+<meta name="theme-color" content="#102448"><meta name="description" content="Pick a driver and race through Johor Bahru. Three laps, five rivals. Play on your phone or with a keyboard.">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}
+[hidden]{display:none!important}
+:root{--u:min(.078125vw,.138889dvh);--ink:#101d3c;--sun:#ffdb35}
+body{margin:0;background:#11294b;font-family:"Microsoft YaHei UI","Microsoft Yahei",Arial,sans-serif;color:white;overflow:hidden}
+#game{display:grid;place-items:center;height:100dvh;position:relative;isolation:isolate}
+#scene{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;image-rendering:pixelated}
+#menu{position:relative;width:calc(1280 * var(--u));height:calc(720 * var(--u));font-size:var(--u)}
+header{position:absolute;left:55em;top:27em;width:540em}
+canvas{display:block}
+#logo,#preview{width:100%;height:auto}
+#panel,article{background:repeating-linear-gradient(-48deg,#1c3661 0 10em,#1b345d 10em 20em);border:5em solid var(--ink);box-shadow:inset 0 0 0 3em #51709a,0 7em 0 #09132d,0 11em 0 #13234255;border-radius:18em}
+#panel{position:absolute;left:84em;top:220em;width:490em;padding:0 19em 20em}
+#panelTop{height:69em;display:flex;align-items:center;gap:10em}
+#panelTop svg{width:30em;height:28em;color:var(--sun)}
+h1,h2{margin:0;font-weight:1000;letter-spacing:.05em;text-shadow:0 .1em #09152d;-webkit-text-stroke:.03em}
+h1{font-size:26em}
+.detail{font-size:15em;font-weight:bold;color:#dceaff;margin-left:auto;letter-spacing:.03em}
+.detail b{color:var(--sun);padding:0 .15em}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14em 13em}
+button{display:flex;justify-content:center;align-items:center;position:relative;border:0;cursor:pointer;font:inherit;color:inherit;padding:0;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.09);transform:translateY(-2px)}
+button:active{transform:translateY(3px)}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+.card{height:144em;border-radius:10em;background:#101e39;box-shadow:0 3em #0b1634,inset 0 0 0 3em #0d1c38;isolation:isolate;display:block}
+.card canvas{position:absolute;left:3em;top:3em;width:calc(100% - 6em);height:calc(100% - 6em);object-fit:fill;border-radius:7em;image-rendering:pixelated}
+.card[aria-checked=true]{box-shadow:0 0 0 4em #ffda2b,0 0 0 7em #111d38,0 7em 0 4em #0e1830;z-index:2}
+.card[aria-checked=true]:after{content:"1P";position:absolute;top:-.32em;left:-.25em;background:#ffda2b;color:#101d3c;padding:.19em .6em .22em .35em;clip-path:polygon(0 0,100% 0,80% 100%,0 100%);font:italic 1000 19em/1 Arial;-webkit-text-stroke:.045em}
+#hero{position:absolute;width:464em;left:685em;bottom:166em;pointer-events:none}
+#preview{position:relative;animation:idle 1.9s ease-in-out infinite;image-rendering:pixelated}
+.shadow{background:#15182d99;border-radius:50%;position:absolute;bottom:3%;left:4%;width:92%;height:19%;transform:rotate(-5deg);filter:blur(3em)}
+.shine{position:absolute;width:28em;height:36em;background:#fffce2;clip-path:polygon(50% 0,62% 35%,100% 50%,62% 64%,50% 100%,36% 64%,0 50%,36% 35%);animation:glow 2s ease-in-out infinite}
+.a{top:41%;left:12%}.b{right:7%;top:25%;width:20em;height:27em;animation-delay:-.7s}.c{right:3%;bottom:26%;animation-delay:-1.4s}
+@keyframes glow{0%,100%{transform:scale(.5)}50%{transform:scale(1.2)}}
+@keyframes idle{50%{transform:translateY(-3em)}}
+#actions{position:absolute;left:739em;top:577em;width:356em}
+.mainBtn{background:linear-gradient(#ffed71 0 9%,#ffda2b 9% 55%,#ffcd1c 55% 100%);color:#111e3c;border:.15em solid var(--ink);border-radius:.42em;box-shadow:inset 0 0 0 .07em #ffeb6c,inset 0 -.19em #f08313,0 .14em #101731,0 .24em #17234444;font-size:33em;font-weight:1000;-webkit-text-stroke:.035em;letter-spacing:.08em;width:100%;height:2.42em;gap:.48em;padding-bottom:.12em}
+.mainBtn svg{width:1.25em;height:1em}
+#course{position:absolute;top:37.6em;left:41em;width:20em;display:flex;justify-content:center;align-items:center;gap:.6em;font-size:18em;font-weight:900;text-shadow:0 2px 0 #132145,1px 0 3px #132145,-1px 0 3px #132145;letter-spacing:.06em}
+#course svg{width:1.15em;height:1.15em}
+#course span{color:#ffe569}
+nav{position:absolute;top:max(14px,24 * var(--u));right:max(16px,32 * var(--u));display:flex;gap:.45em;font-size:max(20px,25 * var(--u))}
+.icon,.secondary,#controls button{background:#192f55;border:.12em solid #0b1936;box-shadow:inset 0 0 0 .08em #5576a1,0 .13em #091634;border-radius:.35em;font-weight:1000}
+.icon{width:1.84em;height:1.84em;font-family:Arial}
+.icon svg,#controls svg{width:1em;height:1em}
+#track{width:min(100vw,177.77778dvh);height:auto;aspect-ratio:16/9;image-rendering:auto}
+body.play #scene{background:#09162d!important}
+#overlay{position:absolute;inset:0;background:#08162caa;display:grid;place-items:center;backdrop-filter:blur(4px);font-size:max(.8px,var(--u));overflow:auto;touch-action:pan-y}
+article{width:510em;max-width:94vw;padding:24em 30em;text-align:center;touch-action:pan-y}
+article *{touch-action:pan-y}
+h2{font-size:32em;color:var(--sun);margin-bottom:.45em}
+#content{font-size:17em;line-height:1.6;color:#f0f7ff}
+#content p{margin:.6em 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.32em .6em;border-bottom:1px solid #ffffff30}
+.row strong{color:#ffdf45}
+.choices{display:flex;gap:14em;margin-top:20em;flex-wrap:wrap}
+.choices button{flex:1;font-size:19em;min-height:2.65em;white-space:nowrap}
+.choices .mainBtn{flex-basis:100%;font-size:22em}
+.place{display:grid;grid-template-columns:1.5em 2.1em 1fr auto;align-items:center;text-align:left;gap:.55em;padding:.18em .7em;background:#0e1d39aa;margin:.24em auto;border-radius:.3em;font-weight:700}
+.place.me{background:#ffdc4b;color:#142446}
+.place canvas{width:2em;height:2em;border-radius:4px}
+#controls{position:absolute;bottom:4%;left:2%;width:96%;display:none;justify-content:space-between;pointer-events:none}
+#controls div{display:flex;gap:8px}
+#controls button{width:clamp(40px,7vw,86px);height:clamp(42px,7vw,86px);pointer-events:auto;background:#172b4dcc;font-size:clamp(13px,1.6vw,24px)}
+#controls button.pressed{background:#ffc435;color:#101e39}
+@media(pointer:coarse),(max-width:900px){#controls{display:flex}}
+@media(max-aspect-ratio:1/1){
+:root{--u:min(.155vw,.090dvh)}
+#menu{width:640em;height:1090em}
+#scene{background-size:auto 100%;background-position:64% 50%}
+header{width:410em;top:5em;left:22em}
+#hero{width:330em;bottom:auto;top:98em;left:155em}
+#panel{left:75em;top:437em}
+#actions{left:113em;top:928em;width:414em}
+#course{left:7.8em;top:57.2em}
+nav{gap:5px;font-size:17px;right:8px;top:10px}
+body.play #controls{bottom:14%}
+#overlay{font-size:min(.178vw,.15dvh)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#language{width:2.16em}
+#language span{font-size:.72em}
+html:lang(en) body{font-family:Arial,sans-serif}
+html:lang(en) h1{font-size:22em;letter-spacing:.01em}
+html:lang(en) .detail{font-size:14em}
+html:lang(en) #start{font-size:30em;height:2.66em;letter-spacing:.025em}
+html:lang(en) #course{font-size:17em;top:39.75em;left:43.94em}
+html:lang(en) .choices button{letter-spacing:.01em}
+html:lang(en) #controls button{font-size:clamp(11px,1.65vw,20px)}
+@media(max-aspect-ratio:1/1){
+ html:lang(en) #course{left:8.82em;top:60.7em}
+}
+
+#music[aria-pressed=true] .mute{display:none}
+#music[aria-pressed=true]{color:#ffe066}
+@media(max-height:480px) and (orientation:landscape){
+ nav{font-size:16px;right:10px;top:8px;gap:.3em}
+}
+
+/* Leave room for the speedometer in wide touch layouts and for phone safe areas. */
+@media (pointer:coarse),(max-width:900px),(max-height:540px){
+ #track{width:100vw;height:100dvh;aspect-ratio:auto}
+ #controls{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));width:auto;bottom:max(16px,env(safe-area-inset-bottom))}
+ #controls button{width:clamp(54px,8.5vw,86px);height:clamp(48px,min(8.5vw,16dvh),86px)}
+ nav{right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
+}
+@media (max-aspect-ratio:1/1){
+ body.play #controls{bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px))}
+ #controls button{width:clamp(58px,16.5vw,86px);height:clamp(56px,16vw,84px);font-size:clamp(14px,4vw,22px)}
+}
+#boot{position:fixed;inset:0;background:#102448;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#boot strong{font:italic 1000 clamp(34px,7vw,75px) Arial,sans-serif;letter-spacing:-.055em;text-shadow:0 .06em #e44524}
+#boot b{color:#ffda2b}#boot progress{width:min(65vw,320px);height:13px;accent-color:#ffda2b}
+#boot button{background:#ffda2b;color:#102448;border-radius:8px;padding:10px 26px;font-weight:bold}
+</style></head>
+<body>
+<div id="boot" role="status"><strong>JOHOR <b>KART</b></strong><progress max="12" value="0"></progress><span>Loading…</span></div>
+<script>if(/^zh/i.test(navigator.language))document.querySelector('#boot span').textContent='正在加载赛道…'</script>
+<div id="assets" hidden><img id="streetlife" src="streetlife.webp"><img id="festival" src="festival.webp"><img id="inland" src="inland.webp"><img id="jbcity" src="jbcity.webp"><img id="hawkers" src="hawkers.webp"><img id="drivers" src="drivers.webp"><img id="purpleDriver" src="purpleDriver.webp"><img id="purpleKart" src="purpleKart.webp"><img id="karts" src="karts.webp"><img id="rear" src="rear.webp"><img id="coast" src="coast.webp"><img id="landmarks" src="landmarks.webp"></div>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<symbol id="volume" viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path d="M16 8Q20 12 16 16M19 4Q27 12 19 20" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path d="M15 8L22 16M15 16L22 8" stroke="currentColor" stroke-width="2.4"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 10V3H10M14 3H21V10M3 14V21H10M14 21H21V14" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="flag" viewBox="0 0 32 28"><path d="M2 27L7 1H31L27 21H6L5 27Z" fill="currentColor"/><path d="M8 3h5l-1 5H7zm10 0h5l-1 5h-5zm-6 5h5l-1 5h-5zm10 0h5l-1 5h-5zM6 13h5l-1 5H5zm10 0h5l-1 5h-5z" fill="#101f40"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M5 3H10V21H5ZM14 3H19V21H14Z" fill="currentColor"/></symbol>
+</svg>
+<main id="game">
+<div id="scene"></div>
+<section id="menu" hidden>
+<header aria-label="GO KART 新山街赛"><canvas id="logo" width="1340" height="380"></canvas></header>
+<div id="panel">
+<div id="panelTop"><svg><use href="#flag"/></svg><h1>选择车手</h1><span class="detail">1 位玩家 <b>+</b> 5 位电脑</span></div>
+<div role="radiogroup" aria-label="选择一位车手" id="grid"></div>
+</div>
+<div id="hero"><div class="shadow"></div><canvas width="512" height="512" id="preview"></canvas><i class="shine a"></i><i class="shine b"></i><i class="shine c"></i></div>
+<div id="actions"><button class="mainBtn" id="start">开始比赛 <svg viewBox="0 0 48 32"><path d="M0 1H13L25 16 13 31H0L12 16ZM21 1H34L46 16 34 31H21L33 16Z" fill="currentColor"/></svg></button></div>
+<div id="course"><svg><use href="#flag"/></svg>柔佛新山 <span>•</span> 3 圈</div>
+</section>
+<canvas id="track" width="1280" height="720" hidden></canvas>
+<nav>
+<button id="language" class="icon"><span>EN</span></button>
+<button title="玩法说明 (H)" aria-label="玩法说明" id="help" class="icon">?</button>
+<button title="暂停 (Esc)" aria-label="暂停" id="pause" class="icon" hidden><svg><use href="#pauseIcon"/></svg></button>
+<button title="音乐 (B)" aria-label="音乐" id="music" class="icon" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5L21 2V17C21 22 13 23 13 18.7C13 15.7 16.2 14.3 18.4 14.9V7L10.6 8.9V19C10.6 23.6 2 24.6 2 20C2 17.5 5 16.1 8 16.6Z"/><path class="mute" d="M2 2L22 22" stroke="#ff7559" stroke-width="3"/></svg></button>
+<button title="音效 (M)" aria-label="音效" id="sound" class="icon"><svg><use href="#volume"/></svg></button>
+<button title="全屏 (F)" aria-label="全屏" id="full" class="icon"><svg><use href="#expand"/></svg></button>
+</nav>
+<div id="controls" hidden>
+<div><button data-code="ArrowLeft">◀</button><button data-code="ArrowRight">▶</button></div>
+<div><button data-code="ArrowDown">刹车</button><button data-code="ArrowUp">油门</button></div></div>
+<div id="overlay" hidden><article role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><div id="content"></div>
+<div class="choices"><button id="accept" class="mainBtn"></button><button id="retry" class="secondary">重新比赛</button><button id="back" class="secondary">返回选人</button></div></article></div>
+</main>
+
+<script>"use strict";
+document.documentElement.lang=/^zh/i.test(navigator.language)?'zh-CN':'en';
+let en=typeof document!=='undefined'&&document.documentElement.lang==='en';
+const LAP=1400,TARGET=LAP*3,HALF=5.6;
+const clamp=(x,l,h)=>Math.min(h,Math.max(l,x)),mod=(x,n)=>(x%n+n)%n;
+function clockTime(t){let ms=Math.round(t*1000);return String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0')}
+const PURPLE=2;
+// Filter the scenery atlases once. Sampling a 512 px roof directly at
+// 25 px makes individual roof tiles flash when the camera moves a fraction of a pixel.
+const sceneryMips=new Map();
+function prepareScenery(){
+ for(const id of ['jbcity','landmarks','hawkers','streetlife','festival']){
+  const levels=[$(id)];
+  for(let tile=256;tile>=16;tile/=2){
+   const canvas=document.createElement('canvas');
+   canvas.width=3*tile;canvas.height=2*tile;
+   const ctx=canvas.getContext('2d');
+   ctx.imageSmoothingEnabled=true;
+   ctx.drawImage(levels.at(-1),0,0,canvas.width,canvas.height);
+   levels.push(canvas)
+  }
+  sceneryMips.set(id,levels)
+ }
+}
+function sprite(c,img,id,x,y,w,h,screenWidth=512){
+ // The third driver has a separate two-view sheet. Landmark tile 2 stays on its own atlas.
+ if(id===PURPLE&&(img.id==='karts'||img.id==='rear')){
+  const sheet=$('purpleKart'),side=sheet.naturalHeight;
+  c.drawImage(sheet,img.id==='rear'?side:0,0,side,side,x,y,w,h);
+  return
+ }
+ const levels=sceneryMips.get(img.id);
+ const level=levels?clamp(Math.round(Math.log2(512/screenWidth)),0,levels.length-1):0;
+ const tile=512>>level;
+ // The fishing boat's stern extends a few pixels into the adjacent cell.
+ const left=img.id==='festival'&&id===4?-6:0;
+ const right=img.id==='festival'&&id===3?501:512;
+ const scale=tile/512;
+ c.drawImage(levels?levels[level]:img,(id%3)*tile+left*scale,Math.floor(id/3)*tile,(right-left)*scale,tile,x+left*w/512,y,(right-left)*w/512,h)
+}
+// The map, bend forces, road projection and the bots all follow the same closed centreline.
+const route=(()=>{
+ const p=[];let x=0,y=0,h=0;
+ for(let s=0;s<LAP;s++){
+  const d=s%(LAP/2);
+  // The turn angles in each half add up to pi. The second half closes the circuit.
+  const k=d>=64&&d<132?1.36/68:d>=170&&d<228?-.94/58:d>=270&&d<364?2.05/94:
+   d>=410&&d<478?-1.29/68:d>=555&&d<656?(Math.PI-1.18)/101:0;
+  p.push({x,y,h,k});x+=Math.sin(h);y-=Math.cos(h);h+=k
+ }
+ const xs=p.map(a=>a.x),ys=p.map(a=>a.y),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,t=Math.max(...ys)-y0;
+ for(const a of p){a.mx=1142+(a.x-x0-w/2)*155/Math.max(w,t);a.my=157+(a.y-y0-t/2)*155/Math.max(w,t)}
+ return p
+})();
+function point(s){return route[mod(Math.floor(s),LAP)]}
+function bend(s){return (point(s-3).k+point(s).k+point(s+3).k)/3}
+// Camera projection only. The steering, racing line and AI keep their original bend().
+// Integrate a linearly interpolated curvature on fixed track coordinates. Extend
+// past the finish so a building on the next lap stays on the same continuous curve.
+const VIEW_METRES=150;
+const visualCurve=(()=>{
+ const samples=[];
+ let heading=0,offset=0;
+ for(let m=0;m<=LAP+VIEW_METRES+2;m++){
+  const k=bend(m),slope=bend(m+1)-k;
+  samples.push({heading,offset,k,slope});
+  offset+=heading+k/2+slope/6;
+  heading+=k+slope/2
+ }
+ return samples
+})();
+function curveOffset(a,u){
+ return a.offset+u*(a.heading+u*(a.k*.5+u*a.slope/6))
+}
+const touchLayout=typeof matchMedia==='function'&&matchMedia('(pointer:coarse), (max-width:900px), (max-height:540px)');
+const landscape=typeof matchMedia==='function'&&matchMedia('(orientation:landscape)');
+let TW=1280,TH=720,PORTRAIT=false;
+function syncTrackSize(){
+ const el=$('track');
+ if(!el)return;
+ const vw=Math.max(1,window.innerWidth),vh=Math.max(1,window.innerHeight);
+ const isMobile=vw<=900||vh<=540||(touchLayout&&touchLayout.matches);
+ let nw=1280,nh=720,np=false;
+ if(isMobile){
+  if(vw<vh){
+   np=true;nw=720;nh=clamp(Math.round(720*(vh/vw)),1000,1680);
+  }else{
+   np=false;nh=720;nw=clamp(Math.round(720*(vw/vh)),1280,1680);
+  }
+ }
+ if(nw!==TW||nh!==TH||np!==PORTRAIT||el.width!==nw||el.height!==nh){
+  TW=nw;TH=nh;PORTRAIT=np;
+  el.width=TW;el.height=TH;
+ }
+}
+addEventListener('resize',syncTrackSize);
+addEventListener('orientationchange',()=>setTimeout(syncTrackSize,80));
+document.addEventListener('fullscreenchange',()=>setTimeout(syncTrackSize,80));
+function cameraAt(s,lateral){
+ const pos=mod(s,LAP),index=Math.floor(pos),u=pos-index,a=visualCurve[index];
+ const yaw=a.heading+u*(a.k+u*a.slope*.5);
+ const origin=curveOffset(a,u);
+ const cx=TW/2,HY=PORTRAIT?Math.round(TH*.35):255;
+ const fBase=PORTRAIT?495:740;
+ const camY=PORTRAIT?((TH*.77-HY)/(fBase/8.8)):4.35;
+ function project(d,x=0){
+  // Subtract the camera tangent. Only the continuous camera and the object
+  // position enter this expression, never a camera-relative integer sample.
+  let offset=0;
+  if(d>0){
+   const at=pos+d,i=Math.floor(at);
+   offset=curveOffset(visualCurve[i],at-i)-origin-d*yaw
+  }
+  const f=fBase/(8.8+d);
+  return {x:cx+(offset+x-lateral*.8)*f,y:HY+camY*f,f}
+ }
+ return {yaw,project,HY,cx}
+}
+const upAt=[7.8,14.5,21.5,28,34.5],downAt=[0,6,12,18.5,25];
+function rpm(r){
+ const i=r.gear-1,low=downAt[i];
+ return clamp((i ? .46 : 0)+(i ? .54 : 1)*(r.v-low)/(upAt[i]-low),0,1)
+}
+// A single transmission and traction model for every kart. Hysteresis prevents gear hunting.
+function drive(r,dt,gas,brake,cap,off){
+ r.shift=Math.max(0,r.shift-dt);
+ if(!r.shift){
+  if(r.gear<5&&r.v>=upAt[r.gear-1]){r.gear++;r.shift=.13}
+  else if(r.gear>1&&r.v<downAt[r.gear-1]){r.gear--;r.shift=.09}
+ }
+ const acc=[11.5,9.4,7.4,5.6,3.7][r.gear-1];
+ if(brake)r.v-=dt*23;
+ else if(gas)r.v+=dt*acc*(r.shift ? .16 : 1);
+ else r.v-=dt*5.2;
+ r.v=clamp(r.v,0,Math.max(off?12:cap,r.v-(off?30:14)*dt));
+}
+class Race{
+ constructor(id){
+  const ids=carsByColor.map((_,i)=>i).filter(i=>i!==id);
+  ids.push(id);
+  this.cars=ids.map((id,i)=>({id,s:-3-Math.floor(i/2)*6,x:i%2?2:-2,v:0,steer:0,finish:0,gear:1,shift:0,hit:0,
+   pace:[.45,-.1,-1,-2,-3.15,0][i],pressure:[1,1,.77,.46,.24,0][i],lane:[-1.9,1.8,-.8,1.2,2.6,0][i],reaction:[.3,.37,.15,.22,.08,0][i],pass:0,goal:0,tow:0}));
+  this.me=this.cars[5];this.t=-3;this.msg='';this.until=0;this.shake=0;this.split=0;this.cruise=32
+ }
+ order(){return this.cars.slice().sort((a,b)=>a.finish&&b.finish?a.finish-b.finish:b.s-a.s)}
+ rank(){return this.order().indexOf(this.me)+1}
+ tell(text,d=1.25){this.msg=text;this.until=this.t+d}
+ // Choose a clear passing lane and commit to it for the duration of the move.
+ line(r,look,dt){
+  r.pass-=dt;
+  if(r.pass>0)return r.goal;
+  const line=clamp(r.lane*.62+look*141+Math.sin(r.s*.023+r.id)*.52,-4,4);
+  const ahead=this.cars.filter(q=>!q.finish&&q!==r&&q.s>r.s&&q.s-r.s<12&&Math.abs(q.x-r.x)<2.1)
+   .sort((a,b)=>a.s-b.s)[0];
+  if(!ahead||ahead.s-r.s>7+Math.max(0,r.v-ahead.v)*.5)return line;
+  const lanes=[ahead.x-2.65,ahead.x+2.65].filter(x=>Math.abs(x)<4.9);
+  const cost=x=>Math.abs(x-line)+this.cars.filter(q=>q!==r&&!q.finish&&Math.abs(q.s-r.s)<7&&Math.abs(q.x-x)<2.15).length*8;
+  r.goal=lanes.sort((a,b)=>cost(a)-cost(b))[0]??line;r.pass=.68;
+  return r.goal
+ }
+ step(dt){
+  const old=this.t;this.t+=dt;this.shake=Math.max(0,this.shake-dt);
+  if(Math.floor(this.t)!==Math.floor(old)&&this.t<=.1)tone(this.t<0?390:850,this.t<0?.16:.4);
+  if(this.t<0)return;
+  if(this.t>5&&!this.me.finish)this.cruise+=(clamp(this.me.v,22,34.5)-this.cruise)*dt*.32;
+  for(const r of this.cars){
+   if(r.finish||this.t<r.reaction)continue;
+   const player=r===this.me,k=bend(r.s),off=Math.abs(r.x)>HALF;
+   r.hit=Math.max(0,r.hit-dt);
+   const tow=this.cars.some(q=>q!==r&&!q.finish&&q.s-r.s>1&&q.s-r.s<15&&Math.abs(q.x-r.x)<2.4&&q.v>18);
+   r.tow=clamp(r.tow+dt*(tow?1.75:-.68),0,1);
+   const limit=34.5+1.85*r.tow;
+   let input=0,gas=true,brake=false,cap=limit;
+   if(player){
+    input=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
+    brake=keys.has('ArrowDown')||keys.has('KeyS');gas=keys.has('ArrowUp')||keys.has('KeyW');
+   }else{
+    const look=bend(r.s+12),line=this.line(r,look,dt);
+    input=clamp((line-r.x)*.39+k*r.v*r.v*.019,-1,1);
+    // Match the field's pace within bounds. The final 120 m are an unassisted sprint.
+    const gap=this.me.s-r.s,adapt=clamp((TARGET-r.s-120)/80,0,1);
+    const base=32.85+r.pace+.95*Math.sin(r.s*.022+r.id*2.1)+.64*Math.sin(r.s*.041-r.id)-Math.abs(look)*25;
+    const racePace=base+adapt*(clamp(gap*.128,-5.8,4.3)*r.pressure+clamp(this.cruise-32,-5,1.8)*.81);
+    cap=Math.min(limit,Math.max(21,racePace)+1.85*r.tow);
+    for(const q of this.cars)if(q!==r&&!q.finish&&q.s>r.s&&q.s-r.s<3.7&&Math.abs(q.x-r.x)<1.65)
+     cap=Math.min(cap,Math.max(9,q.v-.8));
+   }
+   r.steer+=(input-r.steer)*Math.min(1,dt*12);
+   drive(r,dt,gas,brake,cap,off);
+   r.x+=dt*(r.steer*(6.8+r.v*.125)*Math.min(1,r.v/6)-k*r.v*r.v*.214);
+   if(Math.abs(r.x)>7.15){r.x=Math.sign(r.x)*7.15;r.v=Math.min(10,r.v);if(player&&r.hit<=0){this.shake=.16;tone(110,.15,40);r.hit=.6}}
+   // Carrying the inside line shortens a bend for the player and opponents alike.
+   const prev=r.s,advance=r.v*(1+clamp(k*r.x*.72,-.095,.095));
+   r.s+=advance*dt;
+   if(r.s>=TARGET){r.finish=this.t-(r.s-TARGET)/advance;r.s=TARGET;continue}
+   if(player&&prev<LAP*Math.floor(r.s/LAP)&&r.s>=LAP){this.tell((r.s>=2*LAP?(en?'FINAL LAP':'最后一圈'):(en?'LAP 2':'第 2 圈'))+'  '+clockTime(this.t-this.split),2);this.split=this.t;tone(660,.22,940)}
+  }
+  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){
+   const a=this.cars[i],b=this.cars[j];
+   if(a.finish||b.finish||Math.abs(a.s-b.s)>=2.35||Math.abs(a.x-b.x)>=1.86)continue;
+   const lead=a.s>b.s?a:b,trail=lead===a?b:a;
+   const push=(1.87-Math.abs(a.x-b.x))*.51*(a.x>=b.x?1:-1);
+   a.x=clamp(a.x+push,-7.15,7.15);b.x=clamp(b.x-push,-7.15,7.15);
+   if(trail.v>lead.v&&trail.hit<=0){trail.v=Math.max(0,trail.v-1.5);trail.hit=.38}
+   if(b===this.me&&this.shake===0){this.shake=.1;tone(130,.1,54)}
+  }
+ }
+ draw(){renderRace(this)}
+}
+// Fictional street circuit. Each tuple is distance in metres, local label, sign, English HUD.
+const areas=[
+ [0,'金海湾','DANGA BAY','Danga Bay'],
+ [106,'新山市政厅广场','DATARAN BANDARAYA','Clock Tower'],
+ [208,'皇冠广场','LAMAN MAHKOTA','Crown Arch'],
+ [315,'陈旭年文化街','JALAN TAN HIOK NEE','Heritage Street'],
+ [478,'新山美食街','MEDAN SELERA','Hawker Street'],
+ [668,'柔佛古庙','JALAN TRUS','Old Chinese Temple'],
+ [752,'新山老火车站','STESEN LAMA JB','Old Railway Station'],
+ [833,'苏丹阿布峇卡清真寺','MASJID SULTAN ABU BAKAR','State Mosque'],
+ [917,'柔佛大皇宫','ISTANA BESAR','Grand Palace'],
+ [988,'甘榜街区','KAMPUNG','Village Road'],
+ [1100,'苏丹依布拉欣体育场','STADIUM SULTAN IBRAHIM','Stadium Drive'],
+ [1220,'柔佛长堤','TAMBAK JOHOR','Johor Causeway'],
+ [1360,'金海湾','DANGA BAY','Danga Bay']
+];
+const roadside=new Map();
+function at(s,object){if(!roadside.has(s))roadside.set(s,[]);roadside.get(s).push(object)}
+function prop(s,sheet,art,x,size){at(s,{type:'art',sheet,art,x,size})}
+function city(s,id,x,size){prop(s,'jbcity',id,x,size)}
+function stall(s,id,x,size){prop(s,'hawkers',id,x,size)}
+function old(s,id,x,size){prop(s,'landmarks',id,x,size)}
+function satay(s,side){
+ stall(s,1,side*13.35,6.8);
+ stall(s-1,2,side*9.25,3.6)
+}
+areas.slice(1).forEach((dest,i)=>at(dest[0]-8,{type:'roadName',x:i%2?-11:11,dest}));
+old(42,2,-23,21);city(57,4,28,12);city(96,4,-30,10);
+city(157,0,-15,15);old(260,3,0,23.5);
+for(const m of [22,192,1138,1370]){
+ stall(m,4,m%4?-10.5:10.5,5.5)
+}
+for(let m=330;m<472;m+=19){
+ if(m===349||m===406)prop(m,'streetlife',m===349?2:5,-16,11);
+ else if(m===368||m===425)stall(m,3,-16,11);
+ else old(m,m%3===0?0:1,-16,12);
+ if(m===368||m===425)prop(m+3,'streetlife',m===368?5:2,16,11);
+ else if(m===349||m===444)stall(m+3,3,16,11);
+ else old(m+3,m%3===1?0:1,16,12);
+ if(m===330)old(m-2,4,9.8,4)
+}
+for(let m=336;m<697;m+=38)at(m,{type:'lights',x:0});
+stall(504,0,-11.65,6.6);satay(505,1);
+stall(530,3,-16,11);old(532,4,10.5,5);
+satay(556,-1);stall(558,0,11.75,6.6);
+prop(586,'festival',0,-11.2,5.4);stall(590,3,15,10);
+stall(617,0,-11.8,6.4);satay(617,1);
+prop(646,'festival',5,-11.6,7);prop(647,'festival',1,11,5.6);
+city(708,2,-18,17);old(705,1,16,11);stall(735,3,15,10);
+city(802,1,20,20);old(798,0,-17,11);
+old(884,5,-23,24);city(966,5,23,25);
+for(let m=1004;m<1100;m+=30)stall(m,5,m%60===44?-16:16,11);
+stall(1021,0,11.5,6.2);satay(1077,-1);
+city(1169,3,28,32);
+// Set pieces by neighbourhood. A fixed metre and lateral anchor keep each prop
+// in the same place on all three laps, including when it first comes into view.
+const street=(m,i,x,w)=>prop(m,'streetlife',i,x,w);
+const local=(m,i,x,w)=>prop(m,'festival',i,x,w);
+// Waterfront, civic square and the park at the crown arch.
+local(52,5,12,7);local(81,4,24,13);street(94,4,-10.7,4.9);
+street(129,0,11.5,6);street(141,1,14,8.7);local(174,3,11.8,7.2);
+local(217,3,-12,7.6);local(237,3,12,7);local(277,3,-12,7);
+street(285,4,11.2,5.5);street(307,3,-11,5.3);
+// Shop fronts and foreground objects on the five-foot way.
+street(361,3,10.6,4.5);street(388,4,-10.6,4.5);street(441,3,-10.5,4.8);
+local(466,1,-10.8,5.4);local(531,0,-10.8,5.2);local(590,1,10.3,4.7);
+// Stagger the back row to leave clear views of the grills and vendors.
+street(518,2,22.5,12);old(519,1,-23,13);local(545,3,19,7);
+street(565,5,-23,12);old(573,1,23,12);local(600,3,-20,8);
+old(627,1,-23,12);street(628,2,22,11);local(659,3,18,7.5);
+street(695,4,10.9,5);street(727,2,-15,10.7);street(751,3,-10.6,5);
+// Station forecourt, palace gardens and kampung.
+street(774,1,-13.4,8.7);street(782,0,11.5,6);street(819,5,-15,11);
+local(850,3,12,7.4);local(899,3,11.7,6.8);local(935,3,-12,7.6);
+local(962,3,-12,6.6);local(1001,5,12,7.5);street(1041,3,-11,5);
+local(1056,0,-11,5.2);
+// Supporters, food vans and the run back over the water.
+local(1117,2,-11.7,7.3);street(1125,1,15,9);local(1155,2,-11.6,7);
+local(1188,2,11.5,7);local(1198,5,-12,7);local(1210,2,-11.4,7);
+city(1245,4,24,12);local(1278,4,-26,14);local(1311,4,23,12);city(1344,4,-26,12);
+local(1389,2,11.5,7);local(1394,2,-11.5,7);
+// Keep incidental plants and flags away from the face of a vendor or shop.
+const occupied=[new Uint8Array(LAP),new Uint8Array(LAP)];
+for(const [m,items] of roadside)for(const obj of items){
+ if(!obj.x||Math.abs(obj.x)>21)continue;
+ for(let n=-8;n<=6;n++)occupied[Number(obj.x>0)][mod(m+n,LAP)]=1
+}
+function renderRace(game){
+ syncTrackSize();
+ const c=$('track').getContext('2d'),r=game.me,t=game.t,s=r.s,navy='#111f3d',yellow='#ffdb30';
+ c.save();c.imageSmoothingEnabled=true;
+ const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ function poly(col,...p){c.fillStyle=col;c.beginPath();c.moveTo(p[0],p[1]);for(let j=2;j<p.length;j+=2)c.lineTo(p[j],p[j+1]);c.closePath();c.fill()}
+ function label(text,x,y,size,col='white',outline=0,align='center'){
+  c.font='1000 '+size+'px "Microsoft YaHei UI","Microsoft Yahei",Arial,sans-serif';c.textAlign=align;c.textBaseline='middle';c.lineJoin='round';
+  if(outline){c.lineWidth=outline;c.strokeStyle=navy;c.strokeText(text,x,y)}
+  c.fillStyle=col;c.fillText(text,x,y)
+ }
+ function panel(x,y,w,h){
+  c.beginPath();c.roundRect(x,y,w,h,12);c.fillStyle='#101e3de8';c.fill();c.strokeStyle='#93cafa99';c.lineWidth=2;c.stroke()
+ }
+ const {yaw,project:proj,HY,cx}=cameraAt(s,r.x);
+ const skyH=HY+50;
+ const coastImg=$('coast'),coastH=PORTRAIT?skyH+26:331,coastW=Math.max(TW+340,Math.round(coastH*(coastImg.naturalWidth/495)));
+ const coastShift=(TW-coastW)/2-122*Math.sin(yaw)-r.x*4;
+ c.drawImage(coastImg,0,0,coastImg.naturalWidth,495,coastShift,PORTRAIT?-12:-26,coastW,coastH);
+ const pos=mod(s,LAP),area=areas.findLast(a=>a[0]<=pos);
+ const inland=Math.min(clamp((pos-95)/12,0,1),clamp((1224-pos)/14,0,1));
+ if(inland>0){
+  const inImg=$('inland'),inH=PORTRAIT?skyH+50:346,inW=Math.max(TW+760,PORTRAIT?Math.round(inH*(inImg.naturalWidth/inImg.naturalHeight)):2072);
+  c.save();
+  c.beginPath();c.rect(0,0,TW*inland,HY+26);c.clip();
+  c.drawImage(inImg,(TW-inW)/2-330*Math.sin(yaw)-r.x*6,PORTRAIT?-32:-59,inW,inH);
+  c.restore()
+ }
+ const shake=game.shake;
+ c.translate(20*shake*Math.sin(t*108),20*shake*Math.sin(t*143));
+ const details=[];
+ function band(a,b,l,h,col){
+  poly(col,a.x+a.f*l,a.y+1.1,a.x+a.f*h,a.y+1.1,b.x+b.f*h,b.y-1.1,b.x+b.f*l,b.y-1.1)
+ }
+ const anchor=Math.ceil(s);
+ const nearJ=PORTRAIT?-4:-3;
+ for(let j=VIEW_METRES-1;j>=nearJ;j--){
+  const m=anchor+j,d=m-s,a=proj(d),b=proj(d+1),idx=mod(m,LAP);
+  const alt=mod(m,6)<3;
+  const bridge=idx>=1220&&idx<1360,street=idx>=315&&idx<832,shore=idx<107||idx>=1360;
+  if(d>0&&roadside.has(idx))for(const obj of roadside.get(idx))details.push({...obj,d});
+  if(street&&idx%16===0&&!occupied[Number(idx%32===0)][idx]&&d>0)details.push({type:'pot',d,x:idx%32?-8.85:8.85});
+  const ground=bridge||shore?(alt?'#13a8c0':'#16b4ca'):street?(alt?'#dbb391':'#e0be9d'):(alt?'#68c75c':'#73d363');
+  rect(-24,Math.floor(b.y),TW+48,Math.ceil(a.y-b.y)+2,ground);
+  if(bridge||shore){
+   for(const side of [-1,1]){const bank=shore?17:8.5;
+    if(shore&&side===1)band(a,b,-bank-clamp(30-Math.abs(idx-42),0,20),bank,alt?'#58bf60':'#67cf67');
+    if(idx%3===0){const x=side*(bank+idx%13);band(a,proj(d+.16),x,x+side*(1+idx%6),'#84f4ef')}
+   }
+  }
+  band(a,b,-7.8,7.8,alt?'#e0c885':'#f2d993');
+  band(a,b,-6.25,6.25,alt?'#e44445':'#fff6e7');
+  band(a,b,-HALF,HALF,alt?'#626786':'#646a89');
+  for(let side of [-1,1]){
+   band(a,b,side*5.35,side*5.51,'#fffbeb');
+   if(idx%9<4)band(a,b,side*1.78,side*1.88,'#d8deea');
+   band(a,b,side*7.48,side*7.85,'#8188a8');
+   const ax=a.x+side*7.65*a.f,bx=b.x+side*7.65*b.f;
+   poly(alt?'#f7fbff':'#dae7fa',ax,a.y,ax,a.y-.76*a.f,bx,b.y-.76*b.f,bx,b.y);
+   poly('#8396bc',ax,a.y-.12*a.f,ax,a.y-.29*a.f,bx,b.y-.29*b.f,bx,b.y-.12*b.f);
+   if(idx%3===0)rect(ax-.055*a.f,a.y-.81*a.f,.11*a.f,.82*a.f,'#6e809f');
+   const clear=!occupied[Number(side>0)][idx];
+   if(clear&&!bridge&&!street&&idx%11===0&&d>0)details.push({type:'flower',d,x:side*(8.3+idx%4),side,idx});
+   if(clear&&!bridge&&!street&&!(idx>=1100&&idx<1220)&&idx%24===0&&![0,24,48,120,144,240,264,840,864,936,960,1008,1056,1128,1152,1176,1392].includes(idx)&&d>0)details.push({type:'palm',d,x:side*(10+idx%7),side});
+   if((idx<478||idx>664)&&idx%14===0&&Math.abs(bend(m+10))>.009&&Math.sign(bend(m+10))===-side&&d>0)
+    details.push({type:'sign',d,x:side*7.85,side});
+   if(clear&&!street&&idx%32===10&&d>0&&![138,1130,1162,1194].includes(idx))details.push({type:'flag',d,x:side*8.4,side})
+  }
+  if(idx<=1){
+   for(let col=0;col<16;col++)band(a,b,-5.4+col*.675,-5.4+(col+1)*.675,(col+idx)%2?'#13203b':'white');
+   if(idx===0&&d>-2)details.push({type:'gate',d,x:0})
+  }
+  if([LAP-15,LAP-9,LAP-3].includes(idx))for(const lane of [-2,2]){
+   band(a,b,lane-1.3,lane+1.3,'#d7dff7');band(a,proj(d+.86),lane-1.18,lane+1.18,'#626786')
+  }
+ }
+ for(const car of game.cars){
+  let d=car.s-s;
+  if(d< -4)d+=Math.ceil((-4-d)/LAP)*LAP;
+  if((!car.finish||car===r)&&d>=-2.65&&d<148)details.push({type:'car',d,x:car.x,car})
+ }
+ function palm(side){
+  c.scale(side,1);
+  poly('#613347',-18,0,10,0,45,-168,23,-307,-4,-310,13,-165);
+  poly('#d28049',-10,-2,8,-2,36,-166,17,-300,3,-300,20,-166);
+  for(let j=1;j<10;j++){let x=j<6?5*j:25-3*(j-6);rect(x-12,-j*29,22,6,'#934532')}
+  c.translate(10,-286);
+  for(let j=0;j<7;j++){
+   c.save();c.rotate([-.9,-.42,.24,.94,2.28,2.97,3.56][j]);
+   poly('#07584c',0,0,39,-30,102,-34,144,-18,173,14,185,48,145,17,124,14,112,-2,115,11,80,4,65,-9,67,4,35,-3);
+   poly(j%2?'#38ac41':'#5bca35',0,-3,40,-33,99,-40,148,-25,175,8,181,29,151,4,131,0,120,-13,122,-3,86,-10,76,-25,75,-11,42,-16);
+   poly('#a0de38',0,-4,40,-34,92,-42,139,-31,82,-32);c.restore()
+  }
+  rect(-16,-10,23,24,'#82421e');rect(4,-3,17,18,'#b05c2e')
+ }
+ function kart(item){
+  const car=item.car,me=car===r;
+  c.save();c.scale(50,50);
+  c.fillStyle='#15193388';c.beginPath();c.ellipse(0,-.09,1.22,.33,0,0,Math.PI*2);c.fill();
+  const w=2.42,h=2.13;
+  c.rotate(car.steer*.058);c.translate(0,Math.sin(t*44+car.id)*.015*car.v/30);
+  sprite(c,$('rear'),car.id,-w/2,-h+.06,w,h);
+  c.restore()
+ }
+ details.sort((a,b)=>b.d-a.d);
+ for(const item of details){
+  const p=proj(item.d,item.x),f=p.f/50,side=item.side;
+  const extent=f*(item.size?item.size*26:item.type==='lights'?450:220);
+  if(item.type!=='gate'&&(p.x< -extent||p.x>TW+extent))continue;
+  c.save();c.translate(p.x,p.y);c.scale(f,f);
+  const visibility=clamp((VIEW_METRES-item.d)/22,0,1);
+  const opacity=visibility*visibility*(3-2*visibility);
+  c.globalAlpha=opacity;
+  if(item.type==='car')kart(item);
+  if(item.type==='palm')palm(side);
+  if(item.type==='pot'){
+   rect(-17,-31,34,31,'#af5538');rect(-21,-38,42,10,'#dc7450');
+   for(let j=0;j<7;j++){
+    const x=-26+7*j,y=-46-(j%3)*7;
+    rect(x,y,17,16,'#227a40');rect(x+3,y-6,12,9,j%2?'#ff4862':'#ffad36')
+   }
+  }
+  if(item.type==='art'){
+   const {sheet,art}=item,boat=(sheet==='jbcity'||sheet==='festival')&&art===4;
+   const w=item.size*50,h=w*(sheet==='landmarks'&&art===3 ? .87 : sheet==='jbcity'&&art===3 ? .72 : 1);
+   const base=sheet==='jbcity'?[.98,.944,.93,.8,.81,.85][art]:
+    sheet==='streetlife'?[.936,.895,.965,.86,.95,.953][art]:
+    sheet==='festival'?[.975,.99,.953,.945,.82,.92][art]:.954;
+   if(boat)c.translate(10*Math.sin(t*.8+item.x),3*Math.sin(2.4*t+item.x));
+   else if(sheet!=='landmarks'||art!==3){c.fillStyle='#19334344';c.beginPath();c.ellipse(0,-.01*h,w*.48,w*.04,0,0,Math.PI*2);c.fill()}
+   c.scale(w/512,h/512);c.translate(-256,-512*base);
+   sprite(c,$(sheet),art,0,0,512,512,w*f);
+   if(sheet==='hawkers'&&art===2){
+    // Staggered turns across the grill. Keep the wooden handles fixed.
+    for(let j=0;j<8;j++){
+     const u=j/7,x=98+339*u,y=195+Math.sin(j)*3;
+     const phase=mod(t*.74+j*.215,1),turn=clamp((phase-.60)/.35,0,1);
+     c.save();c.translate(x,y);c.rotate(.27-.54*u);
+     c.scale(.98-.32*Math.sin(turn*Math.PI),1);
+     for(let k=0;k<3;k++){
+      const q=k*20-28;
+      rect(-13,q,26,24,'#73301a');rect(-11,q+1,22,18,'#c86117');
+      rect(-9+Math.round(turn*10),q+2,9,12,'#ffc14d');rect(-7,q+12,14,3,'#7e2e16')
+     }
+     c.restore()
+    }
+    for(let j=0;j<14;j++){
+     const x=52+j*30,y=250+Math.sin(j*4)*5;
+     const heat=.5+.5*Math.sin(13*t+j*6.8);
+     c.globalAlpha=opacity*(.5+.4*heat);
+     poly('#ff6b12',x-6,y,x+3,y-14-32*heat,x+7,y);
+     rect(x-3,y-7,7,8,'#fff469')
+    }
+    for(let j=0;j<9;j++){
+     const a=mod(t*.85+j*.41,1),x=86+(j%3)*129+a*45+Math.sin(t*4+j)*16,y=170-a*244;
+     c.globalAlpha=opacity*.83*(1-a);
+     rect(x,y,19+a*42,14+a*43,'#fff7de');rect(x+7,y-10,24+a*15,17,'#ffefd2')
+    }
+    c.globalAlpha=1
+   }
+  }
+  if(item.type==='roadName'){
+   const w=Math.max(243,item.dest[2].length*14+24,item.dest[3].length*14+24);
+   rect(-w*.33,-172,8,172,navy);rect(w*.33,-172,8,172,navy);
+   rect(-w/2,-196,w,85,navy);rect(4-w/2,-192,w-8,77,'#f7ffff');rect(8-w/2,-188,w-16,69,'#135798');
+   label(item.dest[2],0,-168,21);label(en?item.dest[3]:item.dest[1],0,-137,23,yellow);
+  }
+  if(item.type==='lights'){
+   for(const x of [-400,400])rect(x-4,-357,8,357,'#803d22');
+   c.beginPath();c.moveTo(-400,-355);c.quadraticCurveTo(0,-266,400,-355);c.lineWidth=4;c.strokeStyle=navy;c.stroke();
+   for(let j=-5;j<=5;j++){
+    const x=j*74,y=-309-j*j*1.55;
+    rect(x-2,y,4,14,navy);rect(x-10,y+11,20,6,yellow);
+    rect(x-18,y+17,36,26,'#a72424');rect(x-13,y+15,26,31,'#f43822');rect(x-8,y+19,6,19,'#ff9450');
+    rect(x-9,y+45,18,5,yellow);rect(x-2,y+50,4,10,'#ed3926')
+   }
+  }
+  if(item.type==='flag'){
+   rect(-3,-170,6,170,navy);rect(-2,-170,2,170,'white');
+   // Johor state flag
+   c.scale(side,1);rect(0,-170,109,56,'#0b3177');rect(0,-170,55,28,'#e42e3c');
+   const disc=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
+   disc(20,-156,11,'white');disc(24,-158,10,'#e42e3c');
+   const star=[];for(let i=0;i<10;i++){let a=i*Math.PI/5-Math.PI/2;star.push(36+Math.cos(a)*(i%2?3:8),-156+Math.sin(a)*(i%2?3:8))}
+   poly('white',...star);
+  }
+  if(item.type==='flower'){
+   c.scale(side,1);
+   for(let j=0;j<6;j++){
+    const x=j*12,y=(j%3)*-6;rect(x,y-20,22,20,'#167643');rect(x+4,y-26,14,8,'#38972e');rect(x+10,y-27,8,5,'#92d938');
+    if(j%2){const color=item.idx%2?'#ff5a32':'#ffcf23';rect(x-5,y-23,17,7,color);rect(x,y-28,7,17,color);rect(x+1,y-23,5,5,'#fff8c5')}
+   }
+  }
+  if(item.type==='sign'){
+   rect(-4,-85,8,85,navy);rect(-45,-118,90,64,navy);rect(-41,-114,82,56,yellow);c.scale(-side,1);
+   for(let a of [-32,1])poly(navy,a,-108,a+17,-108,a+35,-86,a+17,-60,a,-60,a+18,-86)
+  }
+  if(item.type==='gate'){
+   for(let a of [-1,1]){rect(a*331-10,-287,20,287,navy);rect(a*331-6,-278,9,278,'#bad3e9')}
+   rect(-348,-306,696,90,navy);rect(-343,-300,686,5,'#56a7dc');rect(-343,-228,686,5,'#ee384a');
+   for(let a of [-1,1])for(let i=0;i<8;i++)for(let j=0;j<4;j++)rect((a===1?172:-332)+i*20,-293+j*16,20,16,(i+j)%2?'white':navy);
+   label(s>LAP*1.6?'FINISH':'JOHOR BAHRU',0,-259,s>LAP*1.6?55:40,yellow)
+  }
+  c.restore()
+ }
+ c.restore();
+ const hudX=PORTRAIT?18:23;
+ panel(hudX,PORTRAIT?18:23,222,87);label(game.rank(),hudX+43,PORTRAIT?64:69,59,yellow);label('/ 6',hudX+92,PORTRAIT?73:78,23);rect(hudX+129,PORTRAIT?34:39,2,55,'#52618a');
+ label(en?'LAP':'圈数',hudX+176,PORTRAIT?43:48,15,'#c1deff');label((1+clamp(Math.floor(s/LAP),0,2))+' / 3',hudX+176,PORTRAIT?76:81,23);
+ const lapM=r.finish?LAP:Math.floor(s<0?0:pos);
+ panel(hudX,PORTRAIT?113:119,222,66);label(clockTime(Math.max(0,t)),hudX+111,PORTRAIT?135:141,23);
+ rect(hudX+12,PORTRAIT?158:164,92,7,'#4e6589');rect(hudX+12,PORTRAIT?158:164,92*lapM/LAP,7,yellow);
+ label(lapM+' / '+LAP+' m',hudX+162,PORTRAIT?162:168,14);
+ if(t>=.83){
+  const ay=PORTRAIT?212:22;
+  panel(cx-127,ay,254,62);label(en?area[3]:area[1],cx,ay+21,19,yellow);label(area[2],cx,ay+45,14)
+ }
+ const touch=touchLayout&&touchLayout.matches,compact=touch&&!PORTRAIT&&landscape.matches;
+ c.save();
+ if(PORTRAIT){
+  c.translate(TW-102,188);c.scale(.76,.76);c.translate(-1142,-157);
+ }else{
+  c.translate(TW-1280,compact?46:0);
+ }
+ c.beginPath();for(const a of route)c.lineTo(a.mx,a.my);c.closePath();c.lineJoin='round';c.lineWidth=13;c.strokeStyle=navy;c.stroke();c.lineWidth=6;c.strokeStyle='white';c.stroke();
+ for(const a of game.cars){
+  const q=point(a.s),me=a===r;
+  c.beginPath();c.arc(q.mx,q.my,me?9:6,0,Math.PI*2);c.fillStyle=colors[a.id];c.fill();c.strokeStyle=navy;c.lineWidth=me?3:2;c.stroke();
+  if(me){c.strokeStyle='white';c.lineWidth=2;c.stroke()}
+ }
+ c.restore();
+ c.save();
+ if(PORTRAIT){
+  c.translate(-4,TH-905);
+ }else if(compact){
+  c.translate(0,-155);
+ }
+ panel(22,604,233,94);label(Math.round(r.v*3.6),85,641,43,'white');label('km/h',177,648,21,'#b9daf7');
+ for(let i=0;i<12;i++)rect(39+i*17,675,14,9,i<rpm(r)*12?(i<9?'#41e1bc':i<11?yellow:'#ff6155'):'#435a80');
+ panel(22,539,112,57);label('AUTO',56,570,15,'#b9daf7');label(r.gear,107,569,36,yellow);
+ c.restore();
+ // A chasing car disappears below the camera before it leaves overtaking range.
+ const chase=game.cars.filter(q=>!q.finish&&s-q.s>2.65&&s-q.s<24).sort((a,b)=>b.s-a.s)[0];
+ if(chase&&t>1){
+  const bx=TW-226,by=PORTRAIT?(TH-292):(compact?469:624);
+  panel(bx,by,201,68);c.drawImage(portraits[chase.id],bx+10,by+10,48,48);
+  label(en?'BEHIND':'后车距离',bx+124,by+21,15,'#ccdcff');label((s-chase.s).toFixed(1)+' m',bx+124,by+48,24,yellow)
+ }
+ if(t<0||t<.83){
+  const who=proj(0,r.x);
+  const tagX=who.x+(PORTRAIT?86:108),tagY=who.y-(PORTRAIT?76:90);
+  poly(navy,tagX-29,tagY,tagX-12,tagY-14,tagX-12,tagY+14);
+  poly(yellow,tagX-23,tagY,tagX-12,tagY-9,tagX-12,tagY+9);
+  label('1P',tagX+10,tagY,24,yellow,6);
+  label(t<0?Math.ceil(-t):'GO!',cx,PORTRAIT?Math.round(HY*.68):117,PORTRAIT?104:93,yellow,14);
+  label(touch?(en?'Hold Gas and steer with your other thumb':'按住油门，用另一只手控制方向'):en?'↑ / W   GAS       ← → / A D   STEER       ↓ / S   BRAKE       AUTO':'↑ / W 油门　　← → / A D 转向　　↓ / S 刹车　　自动挡',cx,PORTRAIT?Math.round(HY*.88):674,PORTRAIT?22:21,'white',6)
+ }else if(t<game.until)label(game.msg,cx,PORTRAIT?Math.round(HY*.75):137,30,yellow,8);
+ else if(Math.abs(r.x)>HALF)label(en?'Return to the track':'驶回赛道',cx,PORTRAIT?Math.round(HY*.75):141,27,yellow,7);
+ else if(r.v<1)label(touch?(en?'Hold Gas to accelerate':'按住油门加速'):en?'Hold ↑ or W to accelerate':'按住 ↑ 或 W 加速',cx,PORTRAIT?Math.round(HY*.75):141,26,yellow,7);
+}
+</script><script>"use strict";
+const $=id=>document.getElementById(id);
+const carsByColor=['黄色','青色','紫色','蓝色','红色','绿色'];
+const colors=['#ffb919','#1cd1bc','#bc82f6','#3e93ff','#fc6155','#41bd7d'];
+const faces=[[184,31,183],[550,33,167],[1226,5,277],[183,375,154],[549,388,165],[915,379,171]];
+const portraits=[],keys=new Set();
+let selected=0, mode='menu',prior='',race,ctxAudio,motor,gain,sound=true,record=0;
+try{record=Number(localStorage.getItem('jbGrandTour1400'))||0;sound=localStorage.getItem('bayAudio')!=='off'}catch{}
+const kartName=i=>en?['Yellow','Turquoise','Purple','Blue','Red','Green'][i]+' kart':carsByColor[i]+'卡丁车';
+function localize(){
+ document.documentElement.lang=en?'en':'zh-CN';
+ document.title=en?'GO KART · Johor Bahru':'GO KART · 新山街赛';
+ document.querySelector('header').setAttribute('aria-label',document.title);
+ document.querySelector('h1').textContent=en?'SELECT DRIVER':'选择车手';
+ document.querySelector('.detail').innerHTML=en?'1 Player <b>+</b> 5 CPU':'1 位玩家 <b>+</b> 5 位电脑';
+ $('grid').setAttribute('aria-label',en?'Choose one driver':'选择一位车手');
+ [...$('grid').children].forEach((b,i)=>b.setAttribute('aria-label',kartName(i)));
+ $('start').firstChild.nodeValue=en?'START RACE ':'开始比赛 ';
+ $('course').childNodes[1].nodeValue=en?'Johor Bahru ':'柔佛新山 ';
+ $('course').lastChild.nodeValue=en?' 3 × 1.4 km':' 3 圈 × 1.4 公里';
+ $('retry').textContent=en?'Restart Race':'重新比赛';
+ $('back').textContent=en?'Select Driver':'返回选人';
+ $('language').firstChild.textContent=en?'中文':'EN';
+ $('language').title=en?'切换到中文':'Switch to English';
+ for(const [id,zh,english,key] of [['help','玩法说明','How to Play','H'],['pause','暂停','Pause','Esc'],['music','音乐','Music','B'],['sound','音效','Sound effects','M'],['full','全屏','Fullscreen','F']]){
+  const label=en?english:zh;
+  $(id).title=label+' ('+key+')';$(id).setAttribute('aria-label',label)
+ }
+ for(const [key,zh,english] of [['Up','油门','Gas'],['Down','刹车','Brake'],['Left','向左','Left'],['Right','向右','Right']]){
+  const button=document.querySelector('[data-code="Arrow'+key+'"]');
+  button.setAttribute('aria-label',en?english:zh);
+  if(key==='Up'||key==='Down')button.textContent=en?english:zh
+ }
+ logo();choose(selected,false)
+}
+$('language').onclick=()=>{en=!en;localize();$('language').blur()};
+function logo(){
+ const c=$('logo').getContext('2d');c.resetTransform();c.clearRect(0,0,1340,380);c.scale(2,2);
+ const ink='#0e1938';
+ c.translate(55,20);c.transform(1,-.035,-.24,1,0,0);
+ const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+ for(let i=0;i<3;i++){box(-21-i*10,23+i*24,103,17,ink);box(-18-i*10,26+i*24,98,9,'#ff4c2a')}
+ for(let y=0;y<5;y++)for(let x=0;x<6;x++){
+   box(477+x*18,34+y*18+(x<3?-6:0),19,19,(x+y)%2?ink:'#fff');
+ }
+ const letters=[
+ 'M14 0H76V23H28V72H53V57H40V39H76V82L63 95H0V15Z',
+ 'M14 0H77V81L63 95H0V14ZM28 23V72H49V23Z',
+ 'M0 0H28V35L51 0H84L50 46L82 95H48L28 59V95H0Z',
+ 'M19 0H65L85 95H56L53 77H28L25 95H-3ZM33 56H49L42 19H40Z',
+ 'M0 0H69L79 10V47L64 60L83 95H51L36 64H28V95H0ZM28 22V43H51V22Z',
+ 'M0 0H79V24H54V95H25V24H0Z'];
+ const p=new Path2D(),q=new Path2D();
+ letters.forEach((d,i)=>(i<2?p:q).addPath(new Path2D(d),new DOMMatrix().translate([0,83,184,263,353,436][i],7)));
+ c.lineJoin='round';c.lineWidth=15;
+ for(let i=9;i>=0;i-=3){c.save();c.translate(0,i);c.strokeStyle=ink;c.stroke(p);c.stroke(q);c.restore()}
+ for(const path of [p,q]){
+ let g=c.createLinearGradient(0,7,0,103);(path===p?['#fff','#fff','#cee9ff','#80b7f9']:['#fff991','#ffe139','#ffc51c','#ff881b']).forEach((col,i)=>g.addColorStop([0,.5,.51,1][i],col));
+ c.fillStyle=g;c.fill(path,'evenodd');c.save();c.clip(path,'evenodd');c.translate(0,3);c.strokeStyle=path===p?'#fff':'#fff6a3';c.lineWidth=3;c.stroke(path);c.restore()
+ }
+ box(84,110,354,42,ink);box(96,113,330,34,'#e93931');box(96,113,330,4,'#ff7052');
+ for(let i=0;i<3;i++){box(51+i*11,119,7,26,ink);box(444+i*11,119,7,26,ink)}
+ c.fillStyle='white';c.font='1000 28px Microsoft YaHei UI, sans-serif';c.textAlign='center';c.strokeStyle='white';c.lineWidth=1;
+ if(en){c.font='1000 28px Arial';c.letterSpacing='3px';c.fillText('JOHOR BAHRU',261,140);c.letterSpacing='0px';return}
+ for(let i=0;i<4;i++){c.fillText('新山街赛'[i],174+i*58,140);c.strokeText('新山街赛'[i],174+i*58,140)}
+}
+function portrait(i){
+ const [cx,y,size]=faces[i],el=document.createElement('canvas');el.width=el.height=size;
+ const c=el.getContext('2d',{willReadFrequently:true});
+ c.drawImage($(i===PURPLE?'purpleDriver':'drivers'),Math.round(cx-size/2),y,size,size,0,0,size,size);
+ // Only let the paint behind the portrait show through at the outside edges.
+ const data=c.getImageData(0,0,size,size),d=data.data,stack=[0,size-1],seen=new Uint8Array(size*size);
+ while(stack.length){
+  const n=stack.pop(),j=n*4;
+  if(seen[n]||n<0||n>=seen.length)continue;seen[n]=1;
+  const low=Math.min(d[j],d[j+1],d[j+2]);
+  const range=Math.max(d[j],d[j+1],d[j+2])-low;
+  if(i===PURPLE ? (low<201||range>32) : (low<184||range>15))continue;
+  d[j+3]=0;stack.push(n+1,n-1,n-size,n+size)
+ }
+ c.putImageData(data,0,0);c.globalCompositeOperation='destination-over';
+ c.fillStyle='#ffffff30';for(let j=0;j<size*2;j+=26){c.beginPath();c.moveTo(j,0);c.lineTo(j+10,0);c.lineTo(j+10-size,size);c.lineTo(j-size,size);c.fill()}
+ c.fillStyle='#ffffff52';c.fillRect(0,0,size,size);c.fillStyle=colors[i];c.fillRect(0,0,size,size);return el
+}
+// Only decode the embedded soundtrack after a user gesture. Keep the playback position across pauses.
+let musicOn=true,themeBuffer,loadingTheme=false,musicGain,source,startedAt=0,cursor=0;
+try{musicOn=localStorage.getItem('jbMusic')!=='off'}catch{}
+function syncMusic(){
+ $('music').setAttribute('aria-pressed',String(musicOn));
+ if(!ctxAudio)return;
+ const now=ctxAudio.currentTime;
+ if(!musicOn||mode==='pause'||document.hidden){
+  if(source){
+   cursor=(cursor+now-startedAt)%themeBuffer.duration;
+   source.stop();source.disconnect();source=null
+  }
+  return
+ }
+ if(!themeBuffer){
+  if(loadingTheme)return;
+  loadingTheme=true;
+  fetch('track.mp3').then(res=>res.arrayBuffer()).then(b=>ctxAudio.decodeAudioData(b)).then(decoded=>{
+   themeBuffer=decoded;loadingTheme=false;syncMusic()
+  }).catch(()=>{musicOn=false;loadingTheme=false;syncMusic()});
+  return
+ }
+ if(!source){
+  source=ctxAudio.createBufferSource();source.buffer=themeBuffer;source.loop=true;
+  source.connect(musicGain);startedAt=now;source.start(now,cursor)
+ }
+ const level=mode==='race'?(race.t<0 ? .22 : .46):mode==='result' ? .34 : .29;
+ musicGain.gain.setTargetAtTime(level,now,.12)
+}
+$('music').onclick=()=>{
+ musicOn=!musicOn;
+ try{localStorage.setItem('jbMusic',musicOn?'on':'off')}catch{}
+ unlock();syncMusic();$('music').blur()
+};
+function unlock(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if((!sound&&!musicOn)||!AC)return;
+ if(!ctxAudio){
+ ctxAudio=new AC();
+ musicGain=ctxAudio.createGain();musicGain.gain.value=0;musicGain.connect(ctxAudio.destination);
+ motor=ctxAudio.createOscillator();motor.type='triangle';gain=ctxAudio.createGain();gain.gain.value=0;motor.connect(gain).connect(ctxAudio.destination);motor.start();
+ }
+ if(ctxAudio.state==='suspended')ctxAudio.resume().catch(()=>{});
+ syncMusic();
+}
+addEventListener('pointerdown',unlock,{capture:true,passive:true});
+addEventListener('touchstart',unlock,{capture:true,passive:true});
+function tone(f=500,duration=.07,end=f){
+ if(!sound||!ctxAudio)return;
+ const t=ctxAudio.currentTime,o=ctxAudio.createOscillator(),g=ctxAudio.createGain();
+ o.type='square';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+duration);
+ g.gain.setValueAtTime(.038,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ o.connect(g).connect(ctxAudio.destination);o.start();o.stop(t+duration)
+}
+function engine(v){
+ if(!gain)return;const t=ctxAudio.currentTime;
+ motor.frequency.setTargetAtTime(46+v*1.15+(race?rpm(race.me)*86:0)+Math.sin(t*40)*1.5,t,.05);
+ gain.gain.setTargetAtTime(sound&&mode==='race'&&v>0?.045:0,t,.035)
+}
+function choose(i,beep=true){
+ selected=(i+6)%6;
+ Array.from($('grid').children).forEach((e,j)=>{e.setAttribute('aria-checked',j===selected);e.tabIndex=j===selected?0:-1});
+ const c=$('preview').getContext('2d');c.clearRect(0,0,512,512);sprite(c,$('karts'),selected,0,0,512,512);
+ $('start').setAttribute('aria-label',en?'Start race with the '+kartName(selected):'选择'+kartName(selected)+'，开始比赛');
+ if(beep){unlock();tone(420+selected*50,.075,840);$('preview').animate([{transform:'translateX(12px)',opacity:.7},{transform:'none',opacity:1}],{duration:140})}
+}
+function soundIcon(){
+ $('sound').querySelector('use').setAttribute('href',sound?'#volume':'#silent');
+ $('sound').setAttribute('aria-pressed',String(sound))
+}
+$('sound').onclick=()=>{sound=!sound;try{localStorage.setItem('bayAudio',sound?'on':'off')}catch{}soundIcon();unlock();tone();engine(0)};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').hidden=true}};
+function clearInput(){keys.clear();document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))}
+function showScreen(what){
+ mode=what;clearInput();engine(0);syncMusic();
+ $('overlay').hidden=true;$('menu').hidden=what!=='menu';$('track').hidden=what==='menu';$('pause').hidden=what==='menu';$('controls').hidden=what==='menu';$('help').hidden=what!=='menu';
+ document.body.classList.toggle('play',what!=='menu');
+ document.querySelectorAll('button').forEach(b=>b.blur());
+ last=performance.now()
+}
+function start(){
+ unlock();race=new Race(selected);showScreen('race');tone(390,.16);race.draw()
+}
+function dialog(type,title,html,action){
+ prior=mode;mode=type;clearInput();engine(0);syncMusic();$('overlay').hidden=false;
+ $('modalTitle').textContent=title;$('content').innerHTML=html;$('accept').textContent=action;$('retry').hidden=type!=='pause';$('back').hidden=type==='help';
+ $('accept').focus()
+}
+function pause(){
+ if(mode==='race'&&en)return dialog('pause','Race Paused','<p>↑ / W Gas　 ↓ / S Brake　 ← → / A D Steer</p><p>The five-speed gearbox shifts automatically.</p>','Resume');
+ if(mode==='race')dialog('pause','比赛暂停','<p>↑ / W 加速　↓ / S 刹车　← → / A D 转向</p><p>五速自动挡 · 按住油门自动升档，刹车自动降档。</p>','继续比赛')
+}
+function resume(){if(mode==='result')start();else showScreen(prior)}
+$('start').onclick=start;$('pause').onclick=pause;$('retry').onclick=start;$('accept').onclick=resume;$('back').onclick=()=>showScreen('menu');
+$('help').onclick=()=>en?dialog('help','How to Play','<p>Pick your driver and race five rivals through Johor Bahru. Finish three 1.4 km laps first to win.</p><div class="row">Gas / Brake<strong>↑ / ↓ or W / S</strong></div><div class="row">Steer<strong>← / → or A / D</strong></div><div class="row">Transmission<strong>5-speed automatic</strong></div><div class="row">Music / Sound effects<strong>B / M</strong></div><div class="row">Pause / Resume<strong>Esc or P</strong></div><p>Follow a rival to reduce drag, then pull out to pass. Ease off before tight bends and stay on the asphalt.</p>'+(record?'<p>Personal best　'+clockTime(record)+'</p>':''),'Got it'):dialog('help','比赛玩法','<p>选一位车手，与另外五位电脑车手比赛。<br>每圈 1.4 公里，跑完 3 圈，最先冲线获胜。</p><div class="row">油门 / 刹车<strong>↑ / ↓　或　W / S</strong></div><div class="row">左右转向<strong>← / →　或　A / D</strong></div><div class="row">五速自动挡<strong>自动升降档</strong></div><div class="row">音乐 / 音效<strong>B / M</strong></div><div class="row">暂停 / 继续<strong>Esc 或 P</strong></div><p>跟车可减小风阻，入弯前找准内线。<br>弯前松油门，驶出路肩会减速。</p>'+(record?'<p>个人最佳　'+clockTime(record)+'</p>':''),'知道了');
+function finish(){
+ const t=race.me.finish,isBest=!record||t<record;
+ if(isBest){record=t;try{localStorage.setItem('jbGrandTour1400',record)}catch{}}
+ tone(580,.5,1400);
+ let rank=race.rank();
+ if(en)dialog('result',rank===1?'You Win!':'You finished '+['','1st','2nd','3rd','4th','5th','6th'][rank],'<p>'+(isBest?'New personal best':'Personal best')+'　'+clockTime(record)+'</p><div id="table"></div>','Race Again');
+ else dialog('result',rank===1?'冠军！':'完赛 · 第 '+rank+' 名','<p>'+(isBest?'刷新个人最佳':'个人最佳')+'　'+clockTime(record)+'</p><div id="table"></div>','再跑一场');
+ updateTable()
+}
+function updateTable(){
+ const rows=race.order().map((r,j)=>{
+ const row=document.createElement('div');row.className='place'+(r===race.me?' me':'');
+ row.innerHTML='<span>'+(j+1)+'</span><canvas width="64" height="64"></canvas><span>'+(r===race.me?(en?'You':'你'):'')+'</span><span>'+(r.finish?clockTime(r.finish):(en?'Racing':'比赛中'))+'</span>';
+ row.querySelector('canvas').getContext('2d').drawImage(portraits[r.id],0,0,64,64);return row
+ });$('table').replaceChildren(...rows)
+}
+const valid=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD'];
+addEventListener('keydown',e=>{
+ const k=e.code;if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(k==='Tab'&&!$('overlay').hidden){
+ const btns=Array.from(document.querySelectorAll('.choices button:not([hidden])'));e.preventDefault();btns[(btns.indexOf(document.activeElement)+(e.shiftKey?-1:1)+btns.length)%btns.length].focus();return
+ }
+ if(mode==='race'&&valid.includes(k)){e.preventDefault();keys.add(k);return}
+ if(e.repeat)return;
+ if(k==='KeyB')$('music').click();
+ if(k==='KeyM')$('sound').click();
+ if(k==='KeyF')$('full').click();
+ if(k==='Escape'||k==='KeyP'){if(mode==='race')pause();else if(mode==='pause'||mode==='help')resume();else if(mode==='result')showScreen('menu');return}
+ if(mode!=='menu')return;
+ if(k==='KeyH')$('help').click();
+ if(k==='Enter'&&(!document.activeElement.matches('button')||document.activeElement.matches('.card'))){e.preventDefault();start();return}
+ const delta={ArrowRight:1,ArrowLeft:-1,ArrowUp:-3,ArrowDown:3}[k];
+ if(delta||/^Digit[1-6]$/.test(k)){e.preventDefault();choose(delta?selected+delta:Number(k.slice(-1))-1);$('grid').children[selected].focus()}
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>{clearInput();pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();syncMusic()});
+for(const b of document.querySelectorAll('[data-code]')){
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.code);b.classList.add('pressed')};
+ b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>{keys.delete(b.dataset.code);b.classList.remove('pressed')};
+ b.oncontextmenu=e=>e.preventDefault()
+}
+let last=0,tableTime=0;
+function frame(now){
+ let dt=Math.min(.12,(now-last)/1000);last=now;
+ if(mode==='race'||mode==='result'&&race.cars.some(r=>!r.finish)){
+  const beforeGo=race.t<0;
+  while(dt>0){const step=Math.min(dt,1/120);race.step(step);dt-=step}
+  if(beforeGo&&race.t>=0)syncMusic();
+  if(mode==='race'){race.draw();engine(race.me.v);if(race.me.finish)finish()}
+  else if(now-tableTime>180||race.cars.every(r=>r.finish)){tableTime=now;updateTable()}
+ }
+ requestAnimationFrame(frame)
+}
+Promise.all([...document.images].map(el=>el.decode().then(()=>document.querySelector('#boot progress').value++))).then(()=>{
+ prepareScenery();
+ $('scene').style.backgroundImage='url("'+$('coast').src+'")';
+ carsByColor.forEach((color,i)=>{
+  const btn=document.createElement('button');btn.className='card';btn.setAttribute('role','radio');btn.setAttribute('aria-label',color+'卡丁车');btn.onclick=()=>choose(i);
+  const face=portrait(i);portraits.push(face);btn.append(face);$('grid').append(btn)
+ });
+ if(!document.fullscreenEnabled)$('full').hidden=true;
+ localize();soundIcon();showScreen('menu');requestAnimationFrame(frame);$('boot').remove()
+}).catch(()=>{
+ const btn=document.createElement('button');btn.textContent=en?'Try again':'重新加载';btn.onclick=()=>location.reload();
+ $('boot').querySelector('span').textContent=en?'Loading failed. Check your connection.':'加载失败，请检查网络';
+ $('boot').append(btn)
+});
+</script></body></html>
